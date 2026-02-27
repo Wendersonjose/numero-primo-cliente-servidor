@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Cliente - Número Primo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+
+  <div class="bg-white shadow-xl rounded-2xl p-8 w-full max-w-md">
+    <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">
+      🔢 Verificador de Número Primo
+    </h2>
+
+    <label class="block text-gray-600 mb-2">Digite um número inteiro</label>
+    <input
+      id="numero"
+      type="number"
+      placeholder="Ex: 17"
+      class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+    />
+
+    <button
+      id="btn"
+      onclick="enviar()"
+      class="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded-lg transition"
+    >
+      Verificar
+    </button>
+
+    <textarea
+      id="resposta"
+      readonly
+      class="w-full mt-4 border border-gray-300 rounded-lg p-3 h-28 resize-none bg-gray-50"
+      placeholder="Resposta do servidor aparecerá aqui..."
+    ></textarea>
+
+    <p class="text-xs text-gray-400 mt-4 text-center">
+      Cliente TCP • Comunicação via Socket • Arquitetura Cliente-Servidor
+    </p>
+  </div>
+
+  <!-- Javascript do Cliente (Frontend do Electron) -->
+  <script>
+    /**
+     * Função assíncrona chamada ao clicar no botão "Verificar".
+     * Ela interage com o DOM e chama a API segura do Electron para enviar os dados ao servidor.
+     */
+    async function enviar() {
+      // Coleta os elementos HTML para manipulação
+      const numero = document.getElementById("numero").value;
+      const respostaBox = document.getElementById("resposta");
+      const btn = document.getElementById("btn");
+
+      // Validação simples: se o campo estiver vazio, retorna erro visual.
+      if (!numero) {
+        respostaBox.value = "❌ Digite um número válido.";
+        respostaBox.classList.add("text-red-600"); // Adiciona classe CSS de erro (vermelho)
+        return;
+      }
+
+      // Estado de Carregamento (Loading):
+      // Altera o texto do botão e desabilita ele para evitar múltiplos cliques simultâneos.
+      btn.innerText = "Verificando...";
+      btn.disabled = true;
+
+      // Chama a função 'verificarPrimo' exposta pelo preload.js.
+      // Esta chamada é assíncrona (await) pois envolve comunicação com o processo principal e com o servidor TCP.
+      const resposta = await window.api.verificarPrimo(numero);
+
+      // Exibe a resposta recebida do servidor na caixa de texto.
+      respostaBox.value = resposta;
+
+      // Controle Visual de Status (Cores):
+      // Se a resposta começar com "OK", mostra verde. Caso contrário (ERRO), mostra vermelho.
+      if (resposta.startsWith("OK")) {
+        respostaBox.classList.remove("text-red-600");
+        respostaBox.classList.add("text-green-600");
+      } else {
+        respostaBox.classList.remove("text-green-600");
+        respostaBox.classList.add("text-red-600");
+      }
+
+      // Restaura o botão para o estado original, permitindo nova verificação.
+      btn.innerText = "Verificar";
+      btn.disabled = false;
+    }
+  </script>
+</body>
+</html>

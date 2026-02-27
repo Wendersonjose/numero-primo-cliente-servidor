@@ -1,0 +1,13 @@
+{
+  "name": "cliente-numero-primo",
+  "version": "1.0.0",
+  "description": "Cliente GUI - Verificador de Número Primo",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^30.0.0"
+  }
+}
